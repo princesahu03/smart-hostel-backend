@@ -127,79 +127,61 @@ const register = asyncHandler(
 )
 
 // ── Login ──
-const login = asyncHandler(
-  async (req, res) => {
-    const { email, password } = req.body
+const login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body
 
-    if (!email || !password) {
-      throw new ApiError(400,
-        "Email and password required!")
-    }
-
-    // Find user:
-    const user = await User.findOne({ email })
-    if (!user) {
-      throw new ApiError(404,
-        "User not found!")
-    }
-
-    // Check active:
-    if (!user.isActive) {
-      throw new ApiError(403,
-        "Account deactivated! Contact admin.")
-    }
-
-    // Password check:
-    const isPasswordValid =
-      await user.isPasswordCorrect(password)
-    if (!isPasswordValid) {
-      throw new ApiError(401,
-        "Wrong password!")
-    }
-
-    // Token generate:
-    const token = user.generateToken()
-
-    // Save token:
-    const loggedInUser = await
-      User.findById(user._id)
-      .select("-password -refreshToken")
-
-    return res
-      .status(200)
-      .cookie("token", token,
-        getCookieOptions())
-      .json(
-        new ApiResponse(200, {
-          user: loggedInUser,
-          token
-        }, "Login successful! 👋")
-      )
+  if (!email || !password) {
+    throw new ApiError(400, "Email and password required!")
   }
-)
+
+  const user = await User.findOne({ email })
+
+  if (!user) {
+    throw new ApiError(404, "User not found!")
+  }
+
+  if (!user.isActive) {
+    throw new ApiError(403, "Account deactivated! Contact admin.")
+  }
+
+  const isPasswordValid = await user.isPasswordCorrect(password)
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Wrong password!")
+  }
+
+  const token = user.generateToken()
+
+  const loggedInUser = await User.findById(user._id)
+    .select("-password -refreshToken")
+
+  return res
+    .status(200)
+    .cookie("token", token, cookieOptions)
+    .json(
+      new ApiResponse(200, {
+        user: loggedInUser,
+        token
+      }, "Login successful! 👋")
+    )
+})
 
 // ── Logout ──
-const logout = asyncHandler(
-  async (req, res) => {
-    const isProduction =
-      process.env.NODE_ENV === 'production'
+const logout = asyncHandler(async (req, res) => {
 
-    return res
-      .status(200)
-      .clearCookie("token", {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction
-          ? 'none' : 'lax'
-      })
-      .json(
-        new ApiResponse(
-          200, {},
-          "Logout successful!"
-        )
+  const isProduction = process.env.NODE_ENV === 'production'
+
+  return res
+    .status(200)
+    .clearCookie("token", cookieOptions)
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "Logout successful!"
       )
-  }
-)
+    )
+})
 
 // ── Get Current User ──
 const getCurrentUser = asyncHandler(
@@ -246,6 +228,8 @@ const changePassword = asyncHandler(
     await user.save({
       validateBeforeSave: false
     })
+
+
 
     return res.status(200).json(
       new ApiResponse(
