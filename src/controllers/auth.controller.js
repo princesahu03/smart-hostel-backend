@@ -4,17 +4,12 @@ import { ApiResponse } from'../utils/ApiResponse.js'
 import { asyncHandler } from'../utils/asyncHandler.js'
 
 // ── Cookie Options ──
-const getCookieOptions = () => {
-  const isProduction =
-    process.env.NODE_ENV === 'production'
-  return {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  }
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000
 }
-
 // ── Register ──
 // ── Register ──
 const register = asyncHandler(
