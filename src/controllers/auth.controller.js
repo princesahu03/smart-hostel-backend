@@ -163,21 +163,15 @@ const login = asyncHandler(async (req, res) => {
 
 // ── Logout ──
 const logout = asyncHandler(async (req, res) => {
-
-  const isProduction = process.env.NODE_ENV === 'production'
-
   return res
     .status(200)
-    .clearCookie("token", cookieOptions)
-    .json(
-      new ApiResponse(
-        200,
-        {},
-        "Logout successful!"
-      )
-    )
+    .clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+    })
+    .json(new ApiResponse(200, {}, "Logout successful!"))
 })
-
 // ── Get Current User ──
 const getCurrentUser = asyncHandler(
   async (req, res) => {
